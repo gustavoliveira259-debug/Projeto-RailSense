@@ -96,7 +96,7 @@ flowchart LR
 | Microcontrolador | ESP32 (framework Arduino, C++) |
 | Build | PlatformIO |
 | Cliente MQTT | PubSubClient |
-| Broker MQTT | Eclipse Mosquitto 2 |
+| Broker MQTT | EMQX |
 | Simulação | Wokwi |
 | Câmera | App IP Webcam (Android) |
 
