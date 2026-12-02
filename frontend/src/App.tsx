@@ -4,11 +4,12 @@ import { Loader2, MapPinOff } from 'lucide-react'
 import { homeDoPapel, useAuth } from '@/auth/useAuth'
 import { RequireAuth, RequireRole } from '@/auth/guards'
 import { EmptyState } from '@/components/EmptyState'
-import { AppShell } from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/button'
 import Login from '@/pages/Login'
 
 // Telas carregadas sob demanda: o login abre rápido e cada perfil baixa só o que usa.
+// O AppShell (menu, sidebar) também: quem está no login ainda não precisa dele.
+const AppShell = lazy(() => import('@/components/layout/AppShell').then((m) => ({ default: m.AppShell })))
 const Painel = lazy(() => import('@/pages/Painel'))
 const Alertas = lazy(() => import('@/pages/Alertas'))
 const AlertaDetalhe = lazy(() => import('@/pages/AlertaDetalhe'))
@@ -68,7 +69,17 @@ export default function App() {
 
       <Route element={<RequireAuth />}>
         <Route
-          element={<AppShell />}
+          element={
+            <Suspense
+              fallback={
+                <div className="flex min-h-svh items-center justify-center">
+                  <Carregando />
+                </div>
+              }
+            >
+              <AppShell />
+            </Suspense>
+          }
         >
           <Route
             element={

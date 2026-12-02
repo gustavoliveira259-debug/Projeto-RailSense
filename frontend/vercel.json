@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ],
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://railsense-backend-9ogg.onrender.com/api/:path*" },
     { "source": "/logout", "destination": "https://railsense-backend-9ogg.onrender.com/logout" },
