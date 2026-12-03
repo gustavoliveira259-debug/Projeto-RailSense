@@ -1,15 +1,32 @@
-import { useState, type FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck } from 'lucide-react'
 import { LogoMark } from '@/components/LogoMark'
 import { auth } from '@/api/client'
 import { homeDoPapel, useAuth } from '@/auth/useAuth'
-import { BearingParticles } from '@/components/BearingParticles'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ApiError } from '@/services/http'
+
+// Animação decorativa em arquivo separado: o formulário aparece antes dela.
+const BearingParticles = lazy(() =>
+  import('@/components/BearingParticles').then((m) => ({ default: m.BearingParticles })),
+)
+
+/** Baixa em segundo plano a tela inicial pós-login enquanto o usuário digita. */
+function usePrefetchPainel() {
+  useEffect(() => {
+    const prefetch = () => void import('@/pages/Painel').catch(() => undefined)
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(prefetch, { timeout: 3000 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const id = setTimeout(prefetch, 1500)
+    return () => clearTimeout(id)
+  }, [])
+}
 
 export default function Login() {
   const { user, signIn } = useAuth()
@@ -21,6 +38,7 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  usePrefetchPainel()
 
   if (user) return <Navigate to={homeDoPapel(user.papel)} replace />
 
@@ -60,7 +78,9 @@ export default function Login() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_30rem_at_75%_45%,rgb(139_108_246/0.18),transparent_70%),radial-gradient(30rem_24rem_at_85%_70%,rgb(46_230_214/0.10),transparent_70%)]"
       />
-      <BearingParticles className="pointer-events-none absolute top-1/2 right-[-20%] h-[90vh] w-[90vh] -translate-y-1/2 opacity-40 lg:right-[-4%] lg:h-[min(92vh,880px)] lg:w-[min(58vw,880px)] lg:opacity-100" />
+      <Suspense fallback={null}>
+        <BearingParticles className="pointer-events-none absolute top-1/2 right-[-20%] h-[90vh] w-[90vh] -translate-y-1/2 opacity-40 lg:right-[-4%] lg:h-[min(92vh,880px)] lg:w-[min(58vw,880px)] lg:opacity-100" />
+      </Suspense>
 
       <header className="relative z-10 flex items-center justify-between px-6 py-6 sm:px-10 lg:px-16">
         <div className="flex items-center gap-2.5">
