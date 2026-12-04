@@ -1,9 +1,16 @@
 import { useEffect, useRef } from 'react'
+import { useTheme } from 'next-themes'
 
 type Particula = { x: number; y: number; z: number; cor: number; tamanho: number }
 
 /** Paleta das partículas: ciano, violeta e âmbar, como nos halos da interface. */
-const CORES = ['46,230,214', '155,123,255', '245,181,68', '76,184,240']
+const CORES_ESCURO = ['46,230,214', '155,123,255', '245,181,68', '76,184,240']
+/**
+ * No tema claro, tons bem fechados e saturados: somar luz ("lighter") sobre fundo branco
+ * apagaria o desenho, então as partículas são pintadas por cima, como tinta.
+ * Pista externa em violeta profundo, interna em azul-petróleo, esferas em âmbar queimado.
+ */
+const CORES_CLARO = ['72,24,210', '0,118,128', '224,104,0', '10,72,196']
 
 /**
  * Rolamento desenhado com partículas: pista externa, pista interna e esferas
@@ -12,6 +19,15 @@ const CORES = ['46,230,214', '155,123,255', '245,181,68', '76,184,240']
  */
 export function BearingParticles({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const { resolvedTheme } = useTheme()
+  const claro = resolvedTheme === 'light'
+  // Lido a cada quadro: trocar o tema não recria as partículas nem reinicia o giro.
+  const claroRef = useRef(claro)
+  const redesenharRef = useRef<(() => void) | null>(null)
+  useEffect(() => {
+    claroRef.current = claro
+    redesenharRef.current?.()
+  }, [claro])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -82,7 +98,9 @@ export function BearingParticles({ className }: { className?: string }) {
       const giro = t * 0.00018
       const cosG = Math.cos(giro)
       const sinG = Math.sin(giro)
-      ctx.globalCompositeOperation = 'lighter'
+      const claroAgora = claroRef.current
+      const cores = claroAgora ? CORES_CLARO : CORES_ESCURO
+      ctx.globalCompositeOperation = claroAgora ? 'source-over' : 'lighter'
       for (const p of particulas) {
         // Gira em torno do eixo do rolamento e inclina para a câmera.
         const x1 = p.x * cosG - p.z * sinG
@@ -93,8 +111,10 @@ export function BearingParticles({ className }: { className?: string }) {
         const px = cx + x1 * escala * perspectiva
         const py = cy + y2 * escala * perspectiva
         const profundidade = Math.max(0.15, Math.min(1, 0.65 - z2 * 0.45))
-        ctx.fillStyle = `rgba(${CORES[p.cor]},${profundidade})`
-        const s = p.tamanho * perspectiva
+        // No claro, piso de opacidade mais alto: a parte de trás do anel continua legível.
+        const alfa = claroAgora ? 0.7 + profundidade * 0.3 : profundidade
+        ctx.fillStyle = `rgba(${cores[p.cor]},${alfa})`
+        const s = p.tamanho * perspectiva * (claroAgora ? 1.9 : 1)
         ctx.fillRect(px, py, s, s)
       }
       ctx.globalCompositeOperation = 'source-over'
@@ -108,6 +128,8 @@ export function BearingParticles({ className }: { className?: string }) {
     }
     if (reduzido) desenhar(0)
     else quadro = requestAnimationFrame(loop)
+    // Com movimento reduzido não há loop: redesenha o quadro estático ao trocar o tema.
+    redesenharRef.current = reduzido ? () => desenhar(0) : null
 
     const observer = new ResizeObserver(() => {
       redimensionar()
@@ -120,6 +142,7 @@ export function BearingParticles({ className }: { className?: string }) {
     document.addEventListener('visibilitychange', onVisibility)
 
     return () => {
+      redesenharRef.current = null
       cancelAnimationFrame(quadro)
       observer.disconnect()
       document.removeEventListener('visibilitychange', onVisibility)
