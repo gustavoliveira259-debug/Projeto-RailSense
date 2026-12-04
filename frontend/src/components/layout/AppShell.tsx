@@ -17,6 +17,7 @@ import {
   Users,
 } from 'lucide-react'
 import { LogoMark } from '@/components/LogoMark'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import { useAuth, useUser } from '@/auth/useAuth'
 import type { Papel } from '@/api/types'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -73,7 +74,7 @@ const NAVEGACAO: Record<Papel, NavSection[]> = {
 function Brand() {
   return (
     <div className="flex items-center gap-3 px-2">
-      <span className="relative flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-glow/25 to-violet/25 ring-1 ring-white/10">
+      <span className="relative flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-glow/25 to-violet/25 ring-1 ring-sidebar-border dark:ring-white/10">
         <LogoMark className="size-6" />
       </span>
       <div className="leading-tight">
@@ -226,7 +227,8 @@ export function AppShell() {
             <Menu />
           </Button>
           <span className="font-semibold lg:hidden">RailSense</span>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-1">
+            <ThemeToggle />
             <UserMenu />
           </div>
         </header>

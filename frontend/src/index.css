@@ -61,7 +61,8 @@
 
 /*
  * Tema claro — mesma linguagem (ciano + violeta), em superfícies claras.
- * O escuro é o padrão (ver main.tsx); este existe para ambientes muito iluminados.
+ * O escuro é o padrão (ver main.tsx); o botão de sol/lua (ThemeToggle) ativa este,
+ * pensado para ambientes muito iluminados.
  */
 :root {
     --background: #f3f5f9;
@@ -83,7 +84,8 @@
     --input: #d6dbe6;
     --ring: #6d4ae0;
 
-    --glow: #0e9f96;
+    /* Ciano mais fechado que o do escuro: texto em --glow precisa de 4,5:1 sobre branco. */
+    --glow: #0b857e;
     --violet: #6d4ae0;
 
     --success: #13803b;
@@ -102,6 +104,7 @@
 
     --card-highlight: rgb(255 255 255 / 0);
     --card-edge: rgb(15 23 42 / 0.08);
+    --card-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 12px 32px -20px rgb(15 23 42 / 0.18);
     --page-glow-1: rgb(109 74 224 / 0.08);
     --page-glow-2: rgb(14 159 150 / 0.06);
     --constellation: rgb(15 23 42 / 0.05);
@@ -157,6 +160,7 @@
 
     --card-highlight: rgb(255 255 255 / 0.035);
     --card-edge: rgb(148 163 194 / 0.12);
+    --card-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.55);
     --page-glow-1: rgb(139 108 246 / 0.16);
     --page-glow-2: rgb(46 230 214 / 0.07);
     --constellation: rgb(148 163 194 / 0.07);
@@ -207,7 +211,7 @@
   box-shadow:
     inset 0 1px 0 0 var(--card-highlight),
     0 0 0 1px var(--card-edge),
-    0 18px 40px -24px rgb(0 0 0 / 0.55);
+    var(--card-shadow);
   --tw-ring-color: transparent;
   border-radius: 1rem;
 }
@@ -239,6 +243,12 @@
 }
 .dark .text-glow {
   text-shadow: 0 0 22px rgb(46 230 214 / 0.35);
+}
+
+/* No claro, o halo (feGaussianBlur) das linhas dos gráficos vira borrão: linha nítida. */
+:root:not(.dark) .recharts-area-curve,
+:root:not(.dark) .recharts-line-curve {
+  filter: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

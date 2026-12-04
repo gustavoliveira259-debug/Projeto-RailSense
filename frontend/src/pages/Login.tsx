@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck } from 'lucide-react'
 import { LogoMark } from '@/components/LogoMark'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import { auth } from '@/api/client'
 import { homeDoPapel, useAuth } from '@/auth/useAuth'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -72,14 +73,14 @@ export default function Login() {
   }
 
   return (
-    // A tela de entrada é sempre escura, independentemente do tema escolhido no sistema.
-    <main className="dark relative min-h-svh overflow-hidden bg-[#03050a] text-foreground">
+    // Segue o tema escolhido: quase preto no escuro, superfície clara no claro (botão no cabeçalho).
+    <main className="relative min-h-svh overflow-hidden bg-background text-foreground dark:bg-[#03050a]">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_30rem_at_75%_45%,rgb(139_108_246/0.18),transparent_70%),radial-gradient(30rem_24rem_at_85%_70%,rgb(46_230_214/0.10),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_30rem_at_75%_45%,rgb(109_74_224/0.18),transparent_70%),radial-gradient(30rem_24rem_at_85%_70%,rgb(14_159_150/0.14),transparent_70%)] dark:bg-[radial-gradient(40rem_30rem_at_75%_45%,rgb(139_108_246/0.18),transparent_70%),radial-gradient(30rem_24rem_at_85%_70%,rgb(46_230_214/0.10),transparent_70%)]"
       />
       <Suspense fallback={null}>
-        <BearingParticles className="pointer-events-none absolute top-1/2 right-[-20%] h-[90vh] w-[90vh] -translate-y-1/2 opacity-40 lg:right-[-4%] lg:h-[min(92vh,880px)] lg:w-[min(58vw,880px)] lg:opacity-100" />
+        <BearingParticles className="pointer-events-none absolute top-1/2 right-[-20%] h-[90vh] w-[90vh] -translate-y-1/2 opacity-70 dark:opacity-40 lg:right-[-4%] lg:h-[min(92vh,880px)] lg:w-[min(58vw,880px)] lg:opacity-100 dark:lg:opacity-100" />
       </Suspense>
 
       <header className="relative z-10 flex items-center justify-between px-6 py-6 sm:px-10 lg:px-16">
@@ -87,9 +88,12 @@ export default function Login() {
           <LogoMark />
           <span className="text-lg font-semibold tracking-tight">RailSense</span>
         </div>
-        <span className="hidden items-center gap-2 text-xs tracking-wider text-muted-foreground uppercase sm:flex">
-          <ShieldCheck className="size-4 text-glow" aria-hidden="true" /> Acesso restrito
-        </span>
+        <div className="flex items-center gap-4">
+          <span className="hidden items-center gap-2 text-xs tracking-wider text-muted-foreground uppercase sm:flex">
+            <ShieldCheck className="size-4 text-glow" aria-hidden="true" /> Acesso restrito
+          </span>
+          <ThemeToggle />
+        </div>
       </header>
 
       <section className="relative z-10 flex min-h-[calc(100svh-5rem)] flex-col justify-center px-6 pb-12 sm:px-10 lg:px-16">
@@ -108,7 +112,7 @@ export default function Login() {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="max-w-md space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5 shadow-2xl backdrop-blur-xl"
+            className="max-w-md space-y-4 rounded-2xl border border-border bg-card/80 p-5 shadow-[0_24px_60px_-28px_rgb(15_23_42/0.35)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.03] dark:shadow-2xl"
           >
             <div className="space-y-2">
               <Label htmlFor="email">E-mail corporativo</Label>
